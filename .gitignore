@@ -1,0 +1,28 @@
+# Maven / compilación
+target/
+*.class
+
+# Credenciales y entorno
+.env
+*.env
+!.env.example
+
+# Base de datos local (contiene usuarios y hashes de contraseñas)
+data/
+*.db
+
+# Documentación generada por Doxygen
+docs/doxygen/
+
+# IDE
+.idea/
+*.iml
+nbproject/private/
+.vscode/
+.DS_Store
+
+# Aplicación portable generada
+/dist/
+
+# Archivos generados para empaquetado
+/build/

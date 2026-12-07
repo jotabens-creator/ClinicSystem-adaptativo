@@ -1,0 +1,16 @@
+flowchart TD
+    A[Entrada: cola de turnos] --> B[Monitor mide carga y % de datos inválidos]
+    B --> C{¿Modo precisión?}
+    C -- sí --> P[PreciseStrategy - Scala]
+    C -- no --> D{¿error > 5 %?}
+    D -- sí --> S[SafeStrategy - Java]
+    D -- no --> E{¿carga > 50 turnos?}
+    E -- sí --> F[FastStrategy - Java]
+    E -- no --> S2[Por defecto: SafeStrategy]
+    P --> G{¿supports y no falla?}
+    S --> G
+    F --> G
+    S2 --> G
+    G -- no --> FB[Fallback: SafeStrategy]
+    G -- sí --> R[Resultado + registro en adaptive_log]
+    FB --> R

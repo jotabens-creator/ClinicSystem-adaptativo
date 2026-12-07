@@ -1,0 +1,33 @@
+@startuml secuencia
+title Flujo adaptativo: Entrada → Monitor → Regla → Reflection → Plugin → Registro
+actor Usuario
+participant ColaAtencionView as UI
+participant ColaAtencionService as Svc
+participant "AdaptiveEngine" as Motor
+participant TurnoMonitor as Mon
+participant StrategySelector as Sel
+participant PluginLoader as Loader
+participant "Strategy (Fast/Safe/Precise)" as Plugin
+database adaptive_log as DB
+
+Usuario -> UI : Ordenar cola
+UI -> Svc : procesar(turnos)
+Svc -> Motor : process(turnos)
+Motor -> Mon : measure(turnos)
+Mon --> Motor : Context(carga, error, precisión)
+Motor -> Sel : select(context)
+Sel --> Motor : Decision(clase, regla, motivo)
+Motor -> Loader : crear(clase)
+Loader -> Loader : Class.forName + validar + newInstance
+Loader --> Motor : Strategy
+Motor -> Plugin : supports(context)
+Motor -> Plugin : execute(turnos)
+Plugin --> Motor : Result
+alt falla o no soporta
+  Motor -> Loader : crear(claseFallback)
+  Motor -> Plugin : execute(turnos)
+end
+Motor -> Svc : ExecutionRecord (listener)
+Svc -> DB : INSERT
+Motor --> UI : AdaptiveOutcome
+@enduml

@@ -1,0 +1,41 @@
+flowchart LR
+    subgraph launcher
+        UI[ColaAtencionView JavaFX]
+        SVC[ColaAtencionService]
+        DEMO[ConsolaDemo]
+    end
+    subgraph adaptive-core
+        MON[Monitor] --> SEL[StrategySelector + reglas]
+        SEL --> LOAD[PluginLoader Reflection]
+        ENG[AdaptiveEngine]
+    end
+    subgraph plugin-api
+        STR[[Strategy contrato]]
+    end
+    subgraph plugins-java
+        FAST[FastStrategy]
+        SAFE[SafeStrategy]
+    end
+    subgraph plugins-scala
+        PREC[PreciseStrategy Scala 3]
+    end
+    subgraph persistence
+        LOG[AdaptiveLogRepository]
+        DB[(SQLite)]
+    end
+    subgraph domain
+        DOM[TurnoPaciente, ValidadorTurno, entidades]
+    end
+    UI --> SVC
+    DEMO --> SVC
+    SVC --> ENG
+    ENG --> MON
+    LOAD -. crea por nombre .-> STR
+    FAST -. implementa .-> STR
+    SAFE -. implementa .-> STR
+    PREC -. implementa .-> STR
+    SVC --> LOG --> DB
+    FAST --> DOM
+    SAFE --> DOM
+    PREC --> DOM
+    MON --> DOM

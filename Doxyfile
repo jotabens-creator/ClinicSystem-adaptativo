@@ -1,0 +1,30 @@
+# Doxygen para ClinicSystem adaptativo.  Uso:  doxygen Doxyfile   (salida: docs/doxygen/html)
+PROJECT_NAME           = "ClinicSystem - Sistema adaptativo"
+PROJECT_NUMBER         = 1.0.0
+PROJECT_BRIEF          = "Cola de atencion adaptable con plugins Java y Scala por Reflection"
+OUTPUT_DIRECTORY       = docs/doxygen
+OUTPUT_LANGUAGE        = Spanish
+OPTIMIZE_OUTPUT_JAVA   = YES
+EXTENSION_MAPPING      = scala=Java
+INPUT                  = plugin-api/src domain/src adaptive-core/src plugins-java/src plugins-scala/src persistence/src launcher/src README.md docs/architecture.md
+USE_MDFILE_AS_MAINPAGE = README.md
+FILE_PATTERNS          = *.java *.scala *.md
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */src/test/*
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = NO
+JAVADOC_AUTOBRIEF      = YES
+SOURCE_BROWSER         = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+INCLUDE_GRAPH          = YES
+INCLUDED_BY_GRAPH      = YES
+GRAPHICAL_HIERARCHY    = YES
+CALL_GRAPH             = NO
+UML_LOOK               = YES
+TEMPLATE_RELATIONS     = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES

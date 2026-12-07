@@ -1,0 +1,15 @@
+{
+  "umbralCarga": 50,
+  "umbralError": 0.05,
+  "modoPrecision": false,
+  "clasePorDefecto": "pe.edu.utp.clinicsystem.plugins.SafeStrategy",
+  "claseFallback": "pe.edu.utp.clinicsystem.plugins.SafeStrategy",
+  "claseRapida": "pe.edu.utp.clinicsystem.plugins.FastStrategy",
+  "claseSegura": "pe.edu.utp.clinicsystem.plugins.SafeStrategy",
+  "clasePrecisa": "pe.edu.utp.clinicsystem.plugins.PreciseStrategy",
+  "plugins": [
+    "pe.edu.utp.clinicsystem.plugins.FastStrategy",
+    "pe.edu.utp.clinicsystem.plugins.SafeStrategy",
+    "pe.edu.utp.clinicsystem.plugins.PreciseStrategy"
+  ]
+}

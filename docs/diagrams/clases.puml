@@ -1,0 +1,124 @@
+@startuml clases
+skinparam classAttributeIconSize 0
+title ClinicSystem adaptativo - Diagrama de clases (núcleo)
+
+package "plugin-api" {
+  interface "Strategy<I,O>" as Strategy {
+    +id(): String
+    +supports(c: Context): boolean
+    +execute(input: I): Result<O>
+  }
+  abstract class "AbstractStrategy<I,O>" as AbstractStrategy {
+    -id: String
+    +execute(input: I): Result<O> {final}
+    #doExecute(input: I, avisos: List<String>): O {abstract}
+    #resumen(salida: O): String
+  }
+  class Context <<inmutable>> {
+    -loadSize: int
+    -errorRate: double
+    -precisionMode: boolean
+  }
+  class "Result<O>" as Result <<inmutable>> {
+    -output: O
+    -strategyId: String
+    -elapsedNanos: long
+    -success: boolean
+    -warnings: List<String>
+  }
+  annotation StrategyPlugin {
+    id: String
+    language: String
+    description: String
+  }
+}
+
+package "domain" {
+  class TurnoPaciente <<inmutable>>
+  class ValidadorTurno {
+    +{static} errores(t): List<String>
+    +{static} esValido(t): boolean
+  }
+  class Cita
+  class Paciente
+  class RegistroAdaptativo
+}
+
+package "plugins-java" {
+  class FastStrategy
+  class SafeStrategy
+}
+package "plugins-scala" {
+  class "PreciseStrategy (Scala 3)" as PreciseStrategy
+}
+
+package "adaptive-core" {
+  interface "Monitor<I>" as Monitor { +measure(input: I): Context }
+  class TurnoMonitor
+  interface AdaptationRule { +name(): String\n+evaluate(c: Context): Optional<Decision> }
+  abstract class AbstractRule
+  class PrecisionModeRule
+  class ErrorRateRule
+  class HighLoadRule
+  class StrategySelector { +select(c: Context): Decision }
+  class PluginLoader { +inspeccionar(clase): PluginDescriptor\n+crear(clase): Strategy }
+  class PluginRegistry
+  class "AdaptiveEngine<I,O>" as AdaptiveEngine { +process(input: I): AdaptiveOutcome<O> }
+  interface ExecutionListener
+  class AdaptiveConfig
+  class Decision <<record>>
+  class ExecutionRecord <<record>>
+}
+
+package "persistence" {
+  class ConexionDB
+  class AdaptiveLogRepository
+  class CitaRepository
+  class PacienteRepository
+}
+
+package "launcher" {
+  class ColaAtencionService
+  class ColaAtencionView
+  class EscenarioDemo <<enum>>
+}
+
+AbstractStrategy ..|> Strategy
+FastStrategy --|> AbstractStrategy
+SafeStrategy --|> AbstractStrategy
+PreciseStrategy --|> AbstractStrategy
+Strategy ..> Context
+Strategy ..> Result
+FastStrategy ..> TurnoPaciente
+SafeStrategy ..> ValidadorTurno
+PreciseStrategy ..> ValidadorTurno
+
+TurnoMonitor ..|> Monitor
+TurnoMonitor ..> ValidadorTurno
+AbstractRule ..|> AdaptationRule
+PrecisionModeRule --|> AbstractRule
+ErrorRateRule --|> AbstractRule
+HighLoadRule --|> AbstractRule
+StrategySelector o-- "3" AdaptationRule
+PluginRegistry --> PluginLoader
+AdaptiveEngine *-- Monitor
+AdaptiveEngine *-- StrategySelector
+AdaptiveEngine *-- PluginLoader
+AdaptiveEngine o-- ExecutionListener
+AdaptiveEngine ..> Strategy : usa solo la interfaz
+StrategySelector ..> AdaptiveConfig
+PluginLoader ..> StrategyPlugin : lee por Reflection
+
+ColaAtencionService *-- AdaptiveEngine
+ColaAtencionService *-- AdaptiveConfig
+ColaAtencionService *-- PluginRegistry
+ColaAtencionService --> AdaptiveLogRepository
+ColaAtencionService --> CitaRepository
+ColaAtencionService --> PacienteRepository
+ColaAtencionView --> ColaAtencionService
+ColaAtencionView ..> EscenarioDemo
+TurnoPaciente ..> Cita : se arma desde
+TurnoPaciente ..> Paciente : se arma desde
+AdaptiveLogRepository ..> ConexionDB
+AdaptiveLogRepository ..> RegistroAdaptativo
+@enduml
